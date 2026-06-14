@@ -28,6 +28,18 @@ pub struct AppConfig {
     /// # 功能
     /// OSS 公网基础地址。
     pub oss_public_base_url: Option<String>,
+    /// # 功能
+    /// OSS S3 兼容端点。
+    pub oss_endpoint: Option<String>,
+    /// # 功能
+    /// OSS 访问密钥 ID。
+    pub oss_access_key_id: Option<String>,
+    /// # 功能
+    /// OSS 访问密钥 Secret。
+    pub oss_access_key_secret: Option<String>,
+    /// # 功能
+    /// OSS 存储桶名称。
+    pub oss_bucket: Option<String>,
 }
 
 impl AppConfig {
@@ -61,6 +73,18 @@ impl AppConfig {
                 .and_then(|value| value.parse().ok())
                 .unwrap_or(604800),
             oss_public_base_url: env::var("OSS_PUBLIC_BASE_URL")
+                .ok()
+                .filter(|value| !value.is_empty()),
+            oss_endpoint: env::var("OSS_ENDPOINT")
+                .ok()
+                .filter(|value| !value.is_empty()),
+            oss_access_key_id: env::var("OSS_ACCESS_KEY_ID")
+                .ok()
+                .filter(|value| !value.is_empty()),
+            oss_access_key_secret: env::var("OSS_ACCESS_KEY_SECRET")
+                .ok()
+                .filter(|value| !value.is_empty()),
+            oss_bucket: env::var("OSS_BUCKET")
                 .ok()
                 .filter(|value| !value.is_empty()),
         }
