@@ -2,6 +2,6 @@
 
 pub mod protocol;
 pub use protocol::{
-    decode_messages, encode_message, CompletionMessage, HubMessage, InvocationMessage, PingMessage,
-    SignalRError, RECORD_SEPARATOR,
+    decode_messages, encode_message, handshake_response, is_handshake_request, CompletionMessage,
+    HubMessage, InvocationMessage, PingMessage, SignalRError, RECORD_SEPARATOR,
 };

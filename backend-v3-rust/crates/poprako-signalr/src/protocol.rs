@@ -153,6 +153,39 @@ impl HubMessage {
 }
 
 /// # 功能
+/// 判断文本帧是否为 SignalR JSON Hub 握手请求。
+///
+/// ## 参数
+/// - `payload`: WebSocket 文本帧。
+///
+/// ## 返回
+/// - `true`: 是握手请求。
+/// - `false`: 不是握手请求。
+///
+/// ## 副作用
+/// 无。
+pub fn is_handshake_request(payload: &str) -> bool {
+    payload.contains("\"protocol\"")
+        && payload.contains("\"json\"")
+        && payload.contains("\"version\"")
+}
+
+/// # 功能
+/// 生成 SignalR JSON Hub 握手成功响应。
+///
+/// ## 参数
+/// 无。
+///
+/// ## 返回
+/// - `String`: `{}\x1e` 文本帧。
+///
+/// ## 副作用
+/// 无。
+pub fn handshake_response() -> String {
+    format!("{{}}{RECORD_SEPARATOR}")
+}
+
+/// # 功能
 /// 解码 SignalR 文本帧中的 Hub 消息。
 ///
 /// ## 参数
@@ -223,5 +256,13 @@ mod tests {
         ))
         .expect("encode");
         assert!(payload.ends_with(RECORD_SEPARATOR));
+    }
+
+    #[test]
+    fn handshake_response_matches_signalr_json_protocol() {
+        assert!(is_handshake_request(
+            "{\"protocol\":\"json\",\"version\":1}\x1e"
+        ));
+        assert_eq!(handshake_response(), "{}\x1e");
     }
 }

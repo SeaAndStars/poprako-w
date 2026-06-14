@@ -4,7 +4,9 @@ use poprako_dto::{
     DomainInfo, DomainMutationArgs, EmptyResponse, ListFilter, LoginUserArgs, LoginUserResult,
     PresignUploadResult, RegisterUserArgs, TranslatorProjectState,
 };
-use poprako_signalr::{decode_messages, encode_message, HubMessage};
+use poprako_signalr::{
+    decode_messages, encode_message, handshake_response, is_handshake_request, HubMessage,
+};
 use salvo::prelude::*;
 use salvo::websocket::{Message, WebSocketUpgrade};
 use serde_json::json;
@@ -405,8 +407,8 @@ async fn websocket_handler(req: &mut Request, res: &mut Response) -> Result<(), 
             while let Some(Ok(message)) = ws.recv().await {
                 if message.is_text() {
                     let payload = message.as_str().unwrap_or_default().to_owned();
-                    if payload.contains("\"protocol\"") {
-                        let _ = ws.send(Message::text("{}\x1e")).await;
+                    if is_handshake_request(&payload) {
+                        let _ = ws.send(Message::text(handshake_response())).await;
                         continue;
                     }
                     if let Ok(messages) = decode_messages(&payload) {
