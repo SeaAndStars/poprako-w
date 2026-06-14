@@ -1,1 +1,0 @@
-{"rustc":3674164131150989441,"features":"[]","declared_features":"[\"serde\", \"ufmt-write\"]","target":17943066799339487532,"profile":2241668132362809309,"path":16199381426525486419,"deps":[],"local":[{"CheckDepInfo":{"dep_info":"debug\\.fingerprint\\str-buf-47312d086a7fdd73\\dep-lib-str_buf","checksum":false}}],"rustflags":[],"config":8247474407144887393,"compile_kind":0}
