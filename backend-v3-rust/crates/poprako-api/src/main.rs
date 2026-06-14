@@ -1,7 +1,7 @@
 use anyhow::Context;
-use poprako_core::{ApiDataResponse, AppConfig};
+use poprako_core::{ApiDataResponse, AppConfig, JwtService};
 use poprako_service::{
-    CollaborationRedisStore, DomainService, OssService, TranslatorCollaborationService,
+    CollaborationRedisStore, DomainService, OssService, TranslatorCollaborationService, UserService,
 };
 use salvo::prelude::*;
 use sea_orm::Database;
@@ -19,6 +19,9 @@ pub struct ApiState {
     /// # 功能
     /// 通用领域服务。
     pub domain_service: DomainService,
+    /// # 功能
+    /// 用户与认证服务。
+    pub user_service: UserService,
     /// # 功能
     /// OSS 服务。
     pub oss_service: OssService,
@@ -61,7 +64,9 @@ async fn main() -> anyhow::Result<()> {
     let db = Database::connect(&config.database_url)
         .await
         .context("connect database")?;
-    let domain_service = DomainService::new(db);
+    let jwt_service = JwtService::new(&config);
+    let domain_service = DomainService::new(db.clone());
+    let user_service = UserService::new(db, jwt_service);
     let oss_service = OssService::new(&config);
     let redis_store =
         CollaborationRedisStore::new(&config.redis_url).context("create redis store")?;
@@ -69,6 +74,7 @@ async fn main() -> anyhow::Result<()> {
     let state = Arc::new(ApiState {
         config: config.clone(),
         domain_service,
+        user_service,
         oss_service,
         collaboration_service,
     });

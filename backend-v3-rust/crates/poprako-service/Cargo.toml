@@ -6,6 +6,7 @@ rust-version.workspace = true
 license.workspace = true
 
 [dependencies]
+bcrypt.workspace = true
 chrono.workspace = true
 dashmap.workspace = true
 redis.workspace = true

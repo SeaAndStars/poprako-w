@@ -107,11 +107,14 @@ async fn login(req: &mut Request, depot: &mut Depot) -> Json<ApiDataResponse<Log
             qq: String::new(),
             password: String::new(),
         });
-    let jwt = poprako_core::JwtService::new(&state.config);
-    let token = jwt.sign(&body.qq, &body.qq, false).unwrap_or_default();
-    Json(ApiDataResponse::ok(LoginUserResult {
-        access_token: token,
-    }))
+    let data = state
+        .user_service
+        .login(body)
+        .await
+        .unwrap_or(LoginUserResult {
+            access_token: String::new(),
+        });
+    Json(ApiDataResponse::ok(data))
 }
 
 /// # 功能
@@ -139,13 +142,14 @@ async fn register(req: &mut Request, depot: &mut Depot) -> Json<ApiDataResponse<
             username: None,
             qq: None,
         });
-    let jwt = poprako_core::JwtService::new(&state.config);
-    let token = jwt
-        .sign(&uuid::Uuid::new_v4().to_string(), &body.name, false)
-        .unwrap_or_default();
-    Json(ApiDataResponse::ok(LoginUserResult {
-        access_token: token,
-    }))
+    let data = state
+        .user_service
+        .register(body)
+        .await
+        .unwrap_or(LoginUserResult {
+            access_token: String::new(),
+        });
+    Json(ApiDataResponse::ok(data))
 }
 
 /// # 功能

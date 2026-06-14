@@ -1,5 +1,8 @@
 use poprako_entity::user::{ActiveModel, Column, Entity, Model};
-use sea_orm::{ActiveModelTrait, ConnectionTrait, DbErr, EntityTrait, PaginatorTrait, QueryOrder};
+use sea_orm::{
+    ActiveModelTrait, ColumnTrait, ConnectionTrait, DbErr, EntityTrait, PaginatorTrait,
+    QueryFilter, QueryOrder,
+};
 
 /// # 功能
 /// user_table 仓储入口，聚合 `user_table` 表的 CRUD 与按 ID 查询。
@@ -48,6 +51,31 @@ impl UserRepository {
         C: ConnectionTrait,
     {
         Entity::find_by_id(id.to_owned()).one(db).await
+    }
+
+    /// # 功能
+    /// 按 QQ 账号读取 `user_table` 单行，忽略已软删除行。
+    ///
+    /// ## 参数
+    /// - `db`: SeaORM 数据库连接，可为池连接或事务句柄。
+    /// - `qq`: 登录用 QQ 账号。
+    ///
+    /// ## 返回
+    /// - `Ok(Some(Model))`: 找到用户实体。
+    /// - `Ok(None)`: 无匹配用户或用户已软删除。
+    /// - `Err(DbErr)`: 查询失败。
+    ///
+    /// ## 副作用
+    /// 只读 `user_table`。
+    pub async fn find_by_qq<C>(db: &C, qq: &str) -> Result<Option<Model>, DbErr>
+    where
+        C: ConnectionTrait,
+    {
+        Entity::find()
+            .filter(Column::Qq.eq(qq.to_owned()))
+            .filter(Column::DeletedAt.is_null())
+            .one(db)
+            .await
     }
 
     /// # 功能
